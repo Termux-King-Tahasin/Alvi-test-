@@ -7,18 +7,29 @@ if not BOT_TOKEN:
     raise ValueError("BOT_TOKEN missing! Railway Variables-e BOT_TOKEN set korun.")
 
 ADMIN_USERNAME = "sheikhtasin1320"
-UPDATES_URL = "https://t.me/sheikhtasin1320"
-PAYMENT_INFO = (
-    "💳 <b>PAYMENT METHODS</b>\n\n"
-    "🔹 <b>bKash (Send Money):</b> <code>01XXXXXXXXX</code>\n"
-    "🔹 <b>Nagad (Send Money):</b> <code>01950173170</code>\n\n"
-    "📌 পেমেন্ট করার পর <b>TrxID</b> এবং পছন্দের প্যাকেজের নাম লিখে "
-    f"@{ADMIN_USERNAME}-কে মেসেজ দিন।"
-)
+LATEST_FILES_URL = "https://t.me/sheikhtasin1320"
+FEEDBACK_URL = "https://t.me/sheikhtasin1320"
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
-PANELS = {
+ROOT_SERVICES = {
+    "bootloader_root": (
+        "🔓 Bootloader Unlock & Root",
+        "• Bootloader Unlock Assistance\n"
+        "• Magisk / KernelSU Setup Guidance\n"
+        "• SafetyNet / Play Integrity Tips\n\n"
+        "💰 Charge: Contact Admin for device model & price",
+    ),
+    "unbrick_fix": (
+        "🛠️ Unbrick & Firmware Support",
+        "• Softbrick / Bootloop Recovery\n"
+        "• Stock / Custom ROM Guidance\n"
+        "• Flashing & Driver Help\n\n"
+        "💰 Charge: Contact Admin for device model & price",
+    ),
+}
+
+FF_PANELS = {
     "non_root": {
         "title": "🛡️ NON ROOT PANEL LIST",
         "items": {
@@ -48,64 +59,99 @@ PANELS = {
 }
 
 
-def start_text(user_id):
+def start_text():
     return (
-        "👋 <b>Welcome to ALVI ROOT SERVICES!</b>\n"
-        "✨ 100% Trusted & Secure\n"
-        "⚡ Fast & Smooth Delivery\n\n"
-        f"🆔 Account: <code>{user_id}</code>\n"
-        "💰 Balance: ৳0.00\n\n"
-        "👇 নিচের বাটনগুলো থেকে অপশন বেছে নিন:"
+        "✨ <b>WELCOME TO BADHON SERVICE</b> ✨\n\n"
+        "🛡️ 100% Trusted & Secure\n"
+        "⚡ Instant Auto Delivery\n"
+        "🎧 24/7 Support Available\n\n"
+        "Please select a service from below:"
     )
 
 
-def start_markup(user_id):
+def start_markup():
     kb = InlineKeyboardMarkup(row_width=2)
-    kb.add(InlineKeyboardButton("💎 BUY KEY / SHOP", callback_data="shop"))
     kb.add(
-        InlineKeyboardButton("💳 Payment Info", callback_data="payment"),
-        InlineKeyboardButton("👤 Profile", callback_data=f"profile:{user_id}"),
+        InlineKeyboardButton("📱 ROOT ANY PHONE", callback_data="root_menu"),
+        InlineKeyboardButton("💎 FF PANEL SHOP", callback_data="ff_shop"),
     )
     kb.add(
-        InlineKeyboardButton("📢 Updates", url=UPDATES_URL),
-        InlineKeyboardButton(
-            "🎧 Support", url=f"https://t.me/{ADMIN_USERNAME}"
-        ),
+        InlineKeyboardButton("📂 Latest Files", url=LATEST_FILES_URL),
+        InlineKeyboardButton("💬 Live Chat", url=f"https://t.me/{ADMIN_USERNAME}"),
+    )
+    kb.add(
+        InlineKeyboardButton("💬 ROOT FEEDBACK", url=FEEDBACK_URL),
+    )
+    kb.add(
+        InlineKeyboardButton("👤 PROFILE", callback_data="profile"),
+        InlineKeyboardButton("🆘 SUPPORT", url=f"https://t.me/{ADMIN_USERNAME}"),
     )
     return kb
 
 
-def shop_markup():
+def root_menu_markup():
+    kb = InlineKeyboardMarkup(row_width=1)
+    for key, val in ROOT_SERVICES.items():
+        kb.add(InlineKeyboardButton(val[0], callback_data=f"root_item:{key}"))
+    kb.add(InlineKeyboardButton("« Back to Menu", callback_data="home"))
+    return kb
+
+
+def root_detail_markup():
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(
-        InlineKeyboardButton("🛡️ NON ROOT PANEL", callback_data="cat:non_root"),
-        InlineKeyboardButton("♻️ ROOT PANEL", callback_data="cat:root"),
+        InlineKeyboardButton(
+            "📩 Contact Admin", url=f"https://t.me/{ADMIN_USERNAME}"
+        ),
+        InlineKeyboardButton("« Back", callback_data="root_menu"),
+    )
+    return kb
+
+
+def ff_shop_markup():
+    kb = InlineKeyboardMarkup(row_width=1)
+    kb.add(
+        InlineKeyboardButton("🛡️ NON ROOT PANEL", callback_data="ff_cat:non_root"),
+        InlineKeyboardButton("♻️ ROOT PANEL", callback_data="ff_cat:root"),
         InlineKeyboardButton("« Back to Menu", callback_data="home"),
     )
     return kb
 
 
-def category_markup(cat_key):
+def ff_category_markup(cat_key):
     kb = InlineKeyboardMarkup(row_width=2)
     buttons = [
-        InlineKeyboardButton(val[0], callback_data=f"item:{cat_key}:{item_key}")
-        for item_key, val in PANELS[cat_key]["items"].items()
+        InlineKeyboardButton(val[0], callback_data=f"ff_item:{cat_key}:{item_key}")
+        for item_key, val in FF_PANELS[cat_key]["items"].items()
     ]
     kb.add(*buttons)
-    kb.add(InlineKeyboardButton("« Back to Shop", callback_data="shop"))
+    kb.add(InlineKeyboardButton("« Back to Shop", callback_data="ff_shop"))
     return kb
 
 
-def price_markup(cat_key):
+def ff_price_markup(cat_key):
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(
         InlineKeyboardButton(
             "📩 Contact Admin to Buy", url=f"https://t.me/{ADMIN_USERNAME}"
         ),
-        InlineKeyboardButton("💳 Payment Info", callback_data="payment"),
-        InlineKeyboardButton("« Back", callback_data=f"cat:{cat_key}"),
+        InlineKeyboardButton("« Back", callback_data=f"ff_cat:{cat_key}"),
     )
     return kb
+
+
+def profile_text(user):
+    full_name = user.first_name or "User"
+    if user.last_name:
+        full_name += f" {user.last_name}"
+    username_str = f"@{user.username}" if user.username else "Not set"
+    return (
+        "👤 <b>USER PROFILE</b>\n\n"
+        f"• Name: <b>{full_name}</b>\n"
+        f"• Username: {username_str}\n"
+        f"• User ID: <code>{user.id}</code>\n"
+        "• Balance: ৳0.00"
+    )
 
 
 def back_home_markup():
@@ -118,9 +164,9 @@ def back_home_markup():
 def cmd_start(msg):
     bot.send_message(
         msg.chat.id,
-        start_text(msg.from_user.id),
+        start_text(),
         parse_mode="HTML",
-        reply_markup=start_markup(msg.from_user.id),
+        reply_markup=start_markup(),
     )
 
 
@@ -133,45 +179,56 @@ def on_callback(call):
     try:
         if data == "home":
             bot.edit_message_text(
-                start_text(call.from_user.id),
+                start_text(),
                 chat_id,
                 msg_id,
                 parse_mode="HTML",
-                reply_markup=start_markup(call.from_user.id),
+                reply_markup=start_markup(),
             )
-        elif data == "shop":
+        elif data == "root_menu":
             bot.edit_message_text(
-                "🎯 <b>SELECT YOUR PANEL TYPE</b>\nChoose a category below:",
+                "📱 <b>ROOT ANY PHONE SERVICES</b>\nChoose an option below:",
                 chat_id,
                 msg_id,
                 parse_mode="HTML",
-                reply_markup=shop_markup(),
+                reply_markup=root_menu_markup(),
             )
-        elif data == "payment":
+        elif data.startswith("root_item:"):
+            key = data.split(":", 1)[1]
+            if key in ROOT_SERVICES:
+                title, desc = ROOT_SERVICES[key]
+                bot.edit_message_text(
+                    f"<b>{title}</b>\n\n{desc}",
+                    chat_id,
+                    msg_id,
+                    parse_mode="HTML",
+                    reply_markup=root_detail_markup(),
+                )
+        elif data == "ff_shop":
             bot.edit_message_text(
-                PAYMENT_INFO,
+                "💎 <b>FF PANEL SHOP</b>\nSelect a panel category:",
                 chat_id,
                 msg_id,
                 parse_mode="HTML",
-                reply_markup=back_home_markup(),
+                reply_markup=ff_shop_markup(),
             )
-        elif data.startswith("cat:"):
+        elif data.startswith("ff_cat:"):
             cat_key = data.split(":", 1)[1]
-            if cat_key in PANELS:
-                title = PANELS[cat_key]["title"]
+            if cat_key in FF_PANELS:
+                title = FF_PANELS[cat_key]["title"]
                 bot.edit_message_text(
                     f"<b>{title}</b>\nChoose an item below:",
                     chat_id,
                     msg_id,
                     parse_mode="HTML",
-                    reply_markup=category_markup(cat_key),
+                    reply_markup=ff_category_markup(cat_key),
                 )
-        elif data.startswith("item:"):
+        elif data.startswith("ff_item:"):
             parts = data.split(":", 2)
             if len(parts) == 3:
                 _, cat_key, item_key = parts
-                if cat_key in PANELS and item_key in PANELS[cat_key]["items"]:
-                    item_title, prices = PANELS[cat_key]["items"][item_key]
+                if cat_key in FF_PANELS and item_key in FF_PANELS[cat_key]["items"]:
+                    item_title, prices = FF_PANELS[cat_key]["items"][item_key]
                     text = (
                         f"<b>{item_title}</b>\n\n"
                         f"<b>Price List:</b>\n{prices}\n\n"
@@ -182,14 +239,16 @@ def on_callback(call):
                         chat_id,
                         msg_id,
                         parse_mode="HTML",
-                        reply_markup=price_markup(cat_key),
+                        reply_markup=ff_price_markup(cat_key),
                     )
-        elif data.startswith("profile:"):
-            uid = data.split(":", 1)[1]
-            bot.answer_callback_query(
-                call.id, f"ID: {uid} | Balance: ৳0.00", show_alert=True
+        elif data == "profile":
+            bot.edit_message_text(
+                profile_text(call.from_user),
+                chat_id,
+                msg_id,
+                parse_mode="HTML",
+                reply_markup=back_home_markup(),
             )
-            return
 
         bot.answer_callback_query(call.id)
     except Exception:
