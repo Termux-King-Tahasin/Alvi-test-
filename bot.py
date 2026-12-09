@@ -50,7 +50,7 @@ PANELS = {
 
 def start_text(user_id):
     return (
-        "👋 <b>Welcome to BADHON ROOT STORE!</b>\n"
+        "👋 <b>Welcome to ALVI ROOT SERVICES!</b>\n"
         "✨ 100% Trusted & Secure\n"
         "⚡ Fast & Smooth Delivery\n\n"
         f"🆔 Account: <code>{user_id}</code>\n"
