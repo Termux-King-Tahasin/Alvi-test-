@@ -7,7 +7,7 @@ BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 if not BOT_TOKEN:
     raise ValueError("BOT_TOKEN missing! Railway Variables-e BOT_TOKEN set korun.")
 
-ADMIN_USERNAME = "your_admin_username"  # @sheikhtasin1320
+ADMIN_USERNAME = "@sheikhtasin1320"  # @sheikhtasin1320
 UPDATES_URL = "https://t.me/your_channel"  # নিজের চ্যানেল/আপডেট লিংক দিন
 
 bot = telebot.TeleBot(BOT_TOKEN)
