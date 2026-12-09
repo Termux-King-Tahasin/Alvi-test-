@@ -1,4 +1,3 @@
-
 import os
 import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
@@ -7,8 +6,8 @@ BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 if not BOT_TOKEN:
     raise ValueError("BOT_TOKEN missing! Railway Variables-e BOT_TOKEN set korun.")
 
-ADMIN_USERNAME = "sheikhtasin1320"  # @
-UPDATES_URL = "https://t.me/your_channel"  # নিজের চ্যানেল/আপডেট লিংক দিন
+ADMIN_USERNAME = "sheikhtasin1320"
+UPDATES_URL = "https://t.me/sheikhtasin1320"
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
@@ -62,7 +61,7 @@ def start_markup(user_id):
     )
     kb.add(
         InlineKeyboardButton(
-            "🎧 SUPPORT CENTER", url=f"https://t.me/{sheikhtasin1320}"
+            "🎧 SUPPORT CENTER", url=f"https://t.me/{ADMIN_USERNAME}"
         )
     )
     return kb
@@ -93,7 +92,7 @@ def price_markup(cat_key):
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(
         InlineKeyboardButton(
-            "📩 Contact Admin to Buy", url=f"https://t.me/{"sheikhtasin1320"}"
+            "📩 Contact Admin to Buy", url=f"https://t.me/{ADMIN_USERNAME}"
         ),
         InlineKeyboardButton("« Back", callback_data=f"cat:{cat_key}"),
     )
