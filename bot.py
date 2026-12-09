@@ -62,7 +62,7 @@ def start_markup(user_id):
     )
     kb.add(
         InlineKeyboardButton(
-            "🎧 SUPPORT CENTER", url=f"https://t.me/{sheikhtasin1320}"
+            "🎧 SUPPORT CENTER", url=f"https://t.me/{@sheikhtasin1320}"
         )
     )
     return kb
