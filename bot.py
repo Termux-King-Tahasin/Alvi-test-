@@ -8,6 +8,13 @@ if not BOT_TOKEN:
 
 ADMIN_USERNAME = "sheikhtasin1320"
 UPDATES_URL = "https://t.me/sheikhtasin1320"
+PAYMENT_INFO = (
+    "💳 <b>PAYMENT METHODS</b>\n\n"
+    "🔹 <b>bKash (Send Money):</b> <code>01XXXXXXXXX</code>\n"
+    "🔹 <b>Nagad (Send Money):</b> <code>01950173170</code>\n\n"
+    "📌 পেমেন্ট করার পর <b>TrxID</b> এবং পছন্দের প্যাকেজের নাম লিখে "
+    f"@{ADMIN_USERNAME}-কে মেসেজ দিন।"
+)
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
@@ -43,12 +50,12 @@ PANELS = {
 
 def start_text(user_id):
     return (
-        "👋 Hello!\n"
+        "👋 <b>Welcome to BADHON ROOT STORE!</b>\n"
         "✨ 100% Trusted & Secure\n"
-        "⚡ Instant Auto Delivery\n\n"
+        "⚡ Fast & Smooth Delivery\n\n"
         f"🆔 Account: <code>{user_id}</code>\n"
         "💰 Balance: ৳0.00\n\n"
-        "👇 Tap the buttons below to explore!"
+        "👇 নিচের বাটনগুলো থেকে অপশন বেছে নিন:"
     )
 
 
@@ -56,13 +63,14 @@ def start_markup(user_id):
     kb = InlineKeyboardMarkup(row_width=2)
     kb.add(InlineKeyboardButton("💎 BUY KEY / SHOP", callback_data="shop"))
     kb.add(
+        InlineKeyboardButton("💳 Payment Info", callback_data="payment"),
         InlineKeyboardButton("👤 Profile", callback_data=f"profile:{user_id}"),
-        InlineKeyboardButton("📢 Updates", url=UPDATES_URL),
     )
     kb.add(
+        InlineKeyboardButton("📢 Updates", url=UPDATES_URL),
         InlineKeyboardButton(
-            "🎧 SUPPORT CENTER", url=f"https://t.me/{ADMIN_USERNAME}"
-        )
+            "🎧 Support", url=f"https://t.me/{ADMIN_USERNAME}"
+        ),
     )
     return kb
 
@@ -94,8 +102,15 @@ def price_markup(cat_key):
         InlineKeyboardButton(
             "📩 Contact Admin to Buy", url=f"https://t.me/{ADMIN_USERNAME}"
         ),
+        InlineKeyboardButton("💳 Payment Info", callback_data="payment"),
         InlineKeyboardButton("« Back", callback_data=f"cat:{cat_key}"),
     )
+    return kb
+
+
+def back_home_markup():
+    kb = InlineKeyboardMarkup(row_width=1)
+    kb.add(InlineKeyboardButton("« Back to Menu", callback_data="home"))
     return kb
 
 
@@ -131,6 +146,14 @@ def on_callback(call):
                 msg_id,
                 parse_mode="HTML",
                 reply_markup=shop_markup(),
+            )
+        elif data == "payment":
+            bot.edit_message_text(
+                PAYMENT_INFO,
+                chat_id,
+                msg_id,
+                parse_mode="HTML",
+                reply_markup=back_home_markup(),
             )
         elif data.startswith("cat:"):
             cat_key = data.split(":", 1)[1]
