@@ -93,7 +93,7 @@ def price_markup(cat_key):
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(
         InlineKeyboardButton(
-            "📩 Contact Admin to Buy", url=f"https://t.me/{sheikhtasin1320}"
+            "📩 Contact Admin to Buy", url=f"https://t.me/{"sheikhtasin1320"}"
         ),
         InlineKeyboardButton("« Back", callback_data=f"cat:{cat_key}"),
     )
