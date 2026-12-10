@@ -214,4 +214,4 @@ def back_kb(cb="home"):
     return MK().add(BTN("« Back", callback_data=cb))
 
 
-def ai_chat_
+def (ai_chat_)
