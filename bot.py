@@ -11,7 +11,7 @@ LATEST_FILES_URL = "https://t.me/sheikhtasin1320"
 FEEDBACK_URL = "https://t.me/sheikhtasin1320"
 
 BKASH_NUMBER = "01XXXXXXXXX"
-NAGAD_NUMBER = "01XXXXXXXXX"
+NAGAD_NUMBER = "01950173170"
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
@@ -64,7 +64,7 @@ FF_PANELS = {
 
 def start_text():
     return (
-        "✨ <b>WELCOME TO BADHON SERVICE</b> ✨\n\n"
+        "✨ <b>WELCOME TO ALVI ROOT SERVICE</b> ✨\n\n"
         "🛡️ 100% Trusted & Secure\n"
         "⚡ Instant Auto Delivery\n"
         "🎧 24/7 Support Available\n\n"
