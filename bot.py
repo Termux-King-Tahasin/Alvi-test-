@@ -12,6 +12,7 @@ ADMIN_ID = int(os.getenv("ADMIN_ID", os.getenv("ADMIN_CHAT_ID", "0")).strip() or
 
 BKASH = "01XXXXXXXXX"
 NAGAD = "01950173170"
+BOOT_PRICE = 500
 URL_ADMIN = "https://t.me/" + ADMIN_USER
 
 STOCK = {
@@ -25,7 +26,7 @@ STOCK = {
         ["dolphin", "DOLPHIN", "🟢 In Stock", "7d 500 TK, 15d 900 TK, 31d 1500 TK"],
     ],
     "root_srv": [
-        ["boot", "Bootloader Unlock, Root & Unbrick", "🟢 Active", "Device model & Android version অনুযায়ী চার্জ"],
+        ["boot", "Bootloader Unlock, Root & Unbrick", "🟢 Active", f"Device model & Android version অনুযায়ী ({BOOT_PRICE} TK থেকে শুরু)"],
     ],
 }
 
@@ -224,14 +225,14 @@ def on_cb(c):
             )
         elif d == "rsrv:boot":
             bot.edit_message_text(
-                "<b>🔓 Bootloader & Root</b>\n\nRoot, Magisk/KernelSU & Unbrick help.",
+                f"<b>🔓 Bootloader & Root</b>\n\nRoot, Magisk/KernelSU & Unbrick help.\nStarting Charge: <b>{BOOT_PRICE} TK</b>",
                 cid,
                 mid,
                 parse_mode="HTML",
                 reply_markup=MK(row_width=1).add(BTN("⚡ Order", callback_data="ord_s:boot"), BTN("💳 Payment Info", callback_data="pay:root_srv"), BTN("« Back", callback_data="root_srv")),
             )
         elif d == "ord_s:boot":
-            STATES[uid] = {"step": "uid", "item": "Bootloader & Root", "pkg": "Root", "price": 0}
+            STATES[uid] = {"step": "uid", "item": "Bootloader & Root", "pkg": "Root", "price": BOOT_PRICE}
             bot.send_message(uid, "📱 <b>Bootloader & Root</b>\nSend <b>Phone Model & Android</b>:", parse_mode="HTML")
         elif d == "shop":
             CHAT_MODES.discard(uid)
