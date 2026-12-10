@@ -88,7 +88,7 @@ def ask_ai_agent(user_msg):
                     f"স্যার, <b>{name}</b> ({st}) এর তথ্য:\n"
                     f"• প্যাকেজ/দাম: {pr}\n"
                     f"• পেমেন্ট: Nagad <code>{NAGAD}</code> / bKash <code>{BKASH}</code>\n\n"
-                    "স্যার, আপনি কি এই প্যাকেজটি নিতে চান? (নিলে কোন প্যাকেজ লাগবে বলুন)"
+                    "স্যার, আপনি কি নিতে চান? (নিলে কোন প্যাকেজ লাগবে বলুন)"
                 )
 
     if any(w in low for w in ["nagad", "bkash", "payment", "পেমেন্ট", "নগদ", "বিকাশ"]):
@@ -164,36 +164,37 @@ def on_setstock(m):
     bot.reply_to(m, f"✅ <b>{k}</b> -> <b>{st}</b>" if ok else "❌ Key not found.", parse_mode="HTML")
 
 
-@bot.message_handler(func=lambda m: m.from_user.id in STATES)
-def on_order_msg(m):
+@bot.message_handler(content_types=["text"], func=lambda m: not (m.text or "").startswith("/"))
+def on_inbox_text(m):
     uid = m.from_user.id
-    s = STATES.get(uid)
-    if not s:
-        return
     t = (m.text or "").strip()
-    if s["step"] == "uid":
-        s["uid_val"] = t
-        s["step"] = "promo"
-        bot.send_message(m.chat.id, "🎟️ Promo code (<code>ALVI10</code> / <code>SAVE50</code>) or <code>SKIP</code>:", parse_mode="HTML")
-    elif s["step"] == "promo":
-        fp, pl = disc(s["price"], "" if t.upper() == "SKIP" else t)
-        s["final"], s["promo"] = fp, pl
-        s["step"] = "trx"
-        bot.send_message(m.chat.id, f"💰 Total: <b>{fp} TK</b> ({pl})\nNagad: <code>{NAGAD}</code> | bKash: <code>{BKASH}</code>\n\nSend <b>Method + TrxID</b>:", parse_mode="HTML")
-    elif s["step"] == "trx":
-        STATES.pop(uid, None)
-        u = f"@{m.from_user.username}" if m.from_user.username else "No username"
-        card = f"🚨 <b>NEW ORDER</b> 🚨\nBuyer: {m.from_user.first_name} ({u})\nID: <code>{uid}</code>\nItem: <b>{s['item']}</b> ({s['pkg']})\nUID/Device: <code>{s['uid_val']}</code>\nPromo: {s['promo']}\nAmount: <b>{s['final']} TK</b>\nTrxID: <code>{t}</code>"
-        if ADMIN_ID:
-            akb = MK(row_width=2).add(BTN("✅ Approve", callback_data=f"ok:{uid}"), BTN("❌ Reject", callback_data=f"no:{uid}"))
-            bot.send_message(ADMIN_ID, card, parse_mode="HTML", reply_markup=akb)
-        bot.send_message(m.chat.id, "✅ Order submitted! Admin will verify soon.", reply_markup=back_kb("home"))
 
+    if uid in STATES:
+        s = STATES.get(uid)
+        if not s:
+            return
+        if s["step"] == "uid":
+            s["uid_val"] = t
+            s["step"] = "promo"
+            bot.send_message(m.chat.id, "🎟️ Promo code (<code>ALVI10</code> / <code>SAVE50</code>) or <code>SKIP</code>:", parse_mode="HTML")
+        elif s["step"] == "promo":
+            fp, pl = disc(s["price"], "" if t.upper() == "SKIP" else t)
+            s["final"], s["promo"] = fp, pl
+            s["step"] = "trx"
+            bot.send_message(m.chat.id, f"💰 Total: <b>{fp} TK</b> ({pl})\nNagad: <code>{NAGAD}</code> | bKash: <code>{BKASH}</code>\n\nSend <b>Method + TrxID</b>:", parse_mode="HTML")
+        elif s["step"] == "trx":
+            STATES.pop(uid, None)
+            u = f"@{m.from_user.username}" if m.from_user.username else "No username"
+            card = f"🚨 <b>NEW ORDER</b> 🚨\nBuyer: {m.from_user.first_name} ({u})\nID: <code>{uid}</code>\nItem: <b>{s['item']}</b> ({s['pkg']})\nUID/Device: <code>{s['uid_val']}</code>\nPromo: {s['promo']}\nAmount: <b>{s['final']} TK</b>\nTrxID: <code>{t}</code>"
+            if ADMIN_ID:
+                akb = MK(row_width=2).add(BTN("✅ Approve", callback_data=f"ok:{uid}"), BTN("❌ Reject", callback_data=f"no:{uid}"))
+                bot.send_message(ADMIN_ID, card, parse_mode="HTML", reply_markup=akb)
+            bot.send_message(m.chat.id, "✅ Order submitted! Admin will verify soon.", reply_markup=back_kb("home"))
+        return
 
-@bot.message_handler(func=lambda m: m.from_user.id in CHAT_MODES)
-def on_ai_chat_msg(m):
-    reply = ask_ai_agent((m.text or "").strip())
-    bot.send_message(m.chat.id, reply, parse_mode="HTML", reply_markup=ai_chat_kb())
+    if uid in CHAT_MODES or m.chat.type == "private":
+        reply = ask_ai_agent(t)
+        bot.send_message(m.chat.id, reply, parse_mode="HTML", reply_markup=ai_chat_kb())
 
 
 @bot.callback_query_handler(func=lambda c: True)
