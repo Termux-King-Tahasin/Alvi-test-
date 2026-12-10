@@ -139,9 +139,41 @@ def payment_text():
         f"🔹 <b>bKash (Send Money):</b> <code>{BKASH_NUMBER}</code>\n"
         f"🔹 <b>Nagad (Send Money):</b> <code>{NAGAD_NUMBER}</code>\n\n"
         "📌 পেমেন্ট করার পর <b>TrxID</b> এবং পছন্দের প্যাকেজের নাম দিয়ে "
-        "বটের ভেতর থেকেই <b>⚡ Order Now</b> চাপুন অথবা "
+        "বটের ভেতর থেকেই <b>⚡ Buy</b> চাপুন অথবা "
         f"@{ADMIN_USERNAME}-কে মেসেজ দিন।"
     )
 
 
-def
+def stock_radar_text():
+    lines = ["📊 <b>LIVE STOCK & STATUS RADAR</b>\n"]
+    for _, cat_data in FF_PANELS.items():
+        lines.append(f"<b>{cat_data['title']}</b>")
+        for _, item in cat_data["items"].items():
+            lines.append(f"  {item['name']} — <b>{item['status']}</b>")
+        lines.append("")
+    lines.append("<b>📱 ROOT SERVICES</b>")
+    for _, srv in ROOT_SERVICES.items():
+        lines.append(f"  {srv['title']} — <b>{srv['status']}</b>")
+    return "\n".join(lines)
+
+
+def start_markup():
+    kb = InlineKeyboardMarkup(row_width=2)
+    kb.add(
+        InlineKeyboardButton("📱 ROOT ANY PHONE", callback_data="root_menu"),
+        InlineKeyboardButton("💎 FF PANEL SHOP", callback_data="ff_shop"),
+    )
+    kb.add(
+        InlineKeyboardButton("📊 Live Stock", callback_data="stock_radar"),
+        InlineKeyboardButton("💳 Payment Info", callback_data="payment:home"),
+    )
+    kb.add(
+        InlineKeyboardButton("📂 Latest Files", url=LATEST_FILES_URL),
+        InlineKeyboardButton("💬 Live Chat", url=f"https://t.me/{ADMIN_USERNAME}"),
+    )
+    kb.add(
+        InlineKeyboardButton("💬 ROOT FEEDBACK", url=FEEDBACK_URL),
+        InlineKeyboardButton("👤 PROFILE", callback_data="profile"),
+    )
+    kb.add(
+        InlineKeyboardButton("🆘 SUPPORT", url=f"https
