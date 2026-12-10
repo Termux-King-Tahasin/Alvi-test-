@@ -11,14 +11,12 @@ ADMIN_CHAT_ID = int(os.getenv("ADMIN_CHAT_ID", "0").strip() or "0")
 
 LATEST_FILES_URL = "https://t.me/sheikhtasin1320"
 FEEDBACK_URL = "https://t.me/sheikhtasin1320"
+SUPPORT_URL = "https://t.me/" + ADMIN_USERNAME
 
 BKASH_NUMBER = "01XXXXXXXXX"
 NAGAD_NUMBER = "01950173170"
 
-PROMO_CODES = {
-    "ALVI10": 10,
-    "SAVE50": 50,
-}
+PROMO_CODES = {"ALVI10": 10, "SAVE50": 50}
 
 bot = telebot.TeleBot(BOT_TOKEN)
 USER_STATES = {}
@@ -27,22 +25,12 @@ ROOT_SERVICES = {
     "bootloader_root": {
         "title": "🔓 Bootloader Unlock & Root",
         "status": "🟢 Active",
-        "desc": (
-            "• Bootloader Unlock Assistance\n"
-            "• Magisk / KernelSU Setup Guidance\n"
-            "• SafetyNet / Play Integrity Tips\n\n"
-            "💰 Charge: Contact Admin for device model & price"
-        ),
+        "desc": "• Bootloader Unlock\n• Magisk / KernelSU Setup\n💰 Charge: Contact Admin",
     },
     "unbrick_fix": {
         "title": "🛠️ Unbrick & Firmware Support",
         "status": "🟢 Active",
-        "desc": (
-            "• Softbrick / Bootloop Recovery\n"
-            "• Stock / Custom ROM Guidance\n"
-            "• Flashing & Driver Help\n\n"
-            "💰 Charge: Contact Admin for device model & price"
-        ),
+        "desc": "• Unbrick & ROM Guidance\n• Flashing Help\n💰 Charge: Contact Admin",
     },
 }
 
@@ -53,22 +41,12 @@ FF_PANELS = {
             "drip_client": {
                 "name": "💎 DRIP CLIENT 💎",
                 "status": "🟢 In Stock",
-                "packages": {
-                    "1 Day": 30,
-                    "3 Days": 70,
-                    "7 Days": 140,
-                    "30 Days": 430,
-                },
+                "packages": {"1 Day": 30, "3 Days": 70, "7 Days": 140, "30 Days": 430},
             },
             "drip_wire": {
                 "name": "💎 DRIP WIRE 💎",
                 "status": "🟡 High Demand",
-                "packages": {
-                    "6 Hours": 30,
-                    "24 Hours": 90,
-                    "7 Days": 340,
-                    "30 Days": 850,
-                },
+                "packages": {"6 Hours": 30, "24 Hours": 90, "7 Days": 340, "30 Days": 850},
             },
         },
     },
@@ -78,29 +56,17 @@ FF_PANELS = {
             "angry_mod": {
                 "name": "💎 ANGRY MOD 💎",
                 "status": "🟢 In Stock",
-                "packages": {
-                    "1 Day": 70,
-                    "7 Days": 300,
-                    "30 Days": 800,
-                },
+                "packages": {"1 Day": 70, "7 Days": 300, "30 Days": 800},
             },
             "crack_master": {
                 "name": "💎 CRACK MASTER 💎",
                 "status": "🟢 In Stock",
-                "packages": {
-                    "1 Day": 50,
-                    "7 Days": 190,
-                    "30 Days": 450,
-                },
+                "packages": {"1 Day": 50, "7 Days": 190, "30 Days": 450},
             },
             "dolphin": {
                 "name": "🐬 DOLPHIN",
                 "status": "🟢 In Stock",
-                "packages": {
-                    "7 Days": 500,
-                    "15 Days": 900,
-                    "31 Days": 1500,
-                },
+                "packages": {"7 Days": 500, "15 Days": 900, "31 Days": 1500},
             },
         },
     },
@@ -108,19 +74,17 @@ FF_PANELS = {
 
 
 def format_packages(packages_dict):
-    return "\n".join([f"• {pkg} - {price} TK" for pkg, price in packages_dict.items()])
+    return "\n".join([f"• {k} - {v} TK" for k, v in packages_dict.items()])
 
 
 def calculate_discount(price, promo_code):
     code = (promo_code or "").strip().upper()
-    if not code or code not in PROMO_CODES:
+    if code not in PROMO_CODES:
         return price, None
-    rule = PROMO_CODES[code]
+    val = PROMO_CODES[code]
     if code == "SAVE50":
-        new_price = max(0, price - rule)
-        return new_price, f"{code} (-{rule} TK)"
-    discounted = max(0, round(price * (100 - rule) / 100))
-    return discounted, f"{code} (-{rule}%)"
+        return max(0, price - val), f"{code} (-{val} TK)"
+    return max(0, round(price * (100 - val) / 100)), f"{code} (-{val}%)"
 
 
 def start_text():
@@ -136,11 +100,9 @@ def start_text():
 def payment_text():
     return (
         "💳 <b>PAYMENT METHODS</b>\n\n"
-        f"🔹 <b>bKash (Send Money):</b> <code>{BKASH_NUMBER}</code>\n"
-        f"🔹 <b>Nagad (Send Money):</b> <code>{NAGAD_NUMBER}</code>\n\n"
-        "📌 পেমেন্ট করার পর <b>TrxID</b> এবং পছন্দের প্যাকেজের নাম দিয়ে "
-        "বটের ভেতর থেকেই <b>⚡ Buy</b> চাপুন অথবা "
-        f"@{ADMIN_USERNAME}-কে মেসেজ দিন।"
+        f"🔹 <b>bKash:</b> <code>{BKASH_NUMBER}</code>\n"
+        f"🔹 <b>Nagad:</b> <code>{NAGAD_NUMBER}</code>\n\n"
+        f"📌 পেমেন্ট করে <b>TrxID</b> দিয়ে অর্ডার করুন বা @{ADMIN_USERNAME}-কে বলুন।"
     )
 
 
@@ -165,15 +127,4 @@ def start_markup():
     )
     kb.add(
         InlineKeyboardButton("📊 Live Stock", callback_data="stock_radar"),
-        InlineKeyboardButton("💳 Payment Info", callback_data="payment:home"),
-    )
-    kb.add(
-        InlineKeyboardButton("📂 Latest Files", url=LATEST_FILES_URL),
-        InlineKeyboardButton("💬 Live Chat", url=f"https://t.me/{ADMIN_USERNAME}"),
-    )
-    kb.add(
-        InlineKeyboardButton("💬 ROOT FEEDBACK", url=FEEDBACK_URL),
-        InlineKeyboardButton("👤 PROFILE", callback_data="profile"),
-    )
-    kb.add(
-        InlineKeyboardButton("🆘 SUPPORT", url=f"https
+        InlineKeyboardButton("💳 Payment Info", callback_data="
