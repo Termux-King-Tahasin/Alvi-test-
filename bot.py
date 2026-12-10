@@ -278,4 +278,19 @@ def on_callback(call):
                         reply_markup=ff_price_markup(cat_key, item_key),
                     )
         elif data == "profile":
-            bot.
+            bot.edit_message_text(
+                profile_text(call.from_user),
+                chat_id,
+                msg_id,
+                parse_mode="HTML",
+                reply_markup=back_home_markup(),
+            )
+
+        bot.answer_callback_query(call.id)
+    except Exception:
+        bot.answer_callback_query(call.id)
+
+
+if __name__ == "__main__":
+    print("Bot is running...")
+    bot.infinity_polling(skip_pending=True)
