@@ -214,4 +214,84 @@ def back_kb(cb="home"):
     return MK().add(BTN("« Back", callback_data=cb))
 
 
-def (ai_chat_)
+def ai_chat_kb():
+    kb = MK(row_width=1)
+    kb.add(BTN("💎 Go to Shop & Order", callback_data="shop"))
+    kb.add(BTN("📩 Talk to Human Admin", url=URL_ADMIN))
+    kb.add(BTN("❌ Exit Live Chat", callback_data="home"))
+    return kb
+
+
+def is_admin(uid):
+    return bool(ADMIN_ID and uid == ADMIN_ID)
+
+
+@bot.message_handler(commands=["start"])
+def on_start(m):
+    uid = m.from_user.id
+    if is_blocked(uid):
+        return
+    track_user(uid)
+    STATES.pop(uid, None)
+    CHAT_MODES.discard(uid)
+    txt = (
+        "✨ <b>WELCOME TO ALVI ROOT SERVICE</b> ✨\n\n"
+        "🛡️ 100% Trusted & Secure\n"
+        "⚡ Instant Auto Delivery\n"
+        "🎧 24/7 Support Available\n\n"
+        "Select a service:"
+    )
+    bot.send_message(m.chat.id, txt, parse_mode="HTML", reply_markup=home_kb())
+
+
+@bot.message_handler(commands=["setstock"])
+def on_setstock(m):
+    if not is_admin(m.from_user.id):
+        return
+    p = (m.text or "").split(maxsplit=2)
+    if len(p) < 3:
+        bot.reply_to(m, "Use: <code>/setstock dolphin Out of Stock</code>", parse_mode="HTML")
+        return
+    k, st = p[1].strip().lower(), p[2].strip()
+    ok = False
+    for cat in ("non_root", "root", "root_srv"):
+        for item in DB["stock"][cat]:
+            if item[0].lower() == k:
+                item[2] = st
+                ok = True
+    if ok:
+        save_data(DB)
+    bot.reply_to(m, f"✅ <b>{k}</b> -> <b>{st}</b>" if ok else "❌ Key not found.", parse_mode="HTML")
+
+
+@bot.message_handler(commands=["addpromo"])
+def on_addpromo(m):
+    if not is_admin(m.from_user.id):
+        return
+    parts = (m.text or "").split()
+    if len(parts) < 3:
+        bot.reply_to(m, "Use:\n<code>/addpromo VIP20 20</code> (20% off)\n<code>/addpromo FLAT100 100TK</code> (100 TK off)", parse_mode="HTML")
+        return
+    code = parts[1].strip().upper()
+    raw_val = parts[2].strip().upper()
+    if raw_val.endswith("TK"):
+        try:
+            val = int(raw_val[:-2])
+            DB["promos"][code] = {"type": "flat", "val": val}
+        except ValueError:
+            bot.reply_to(m, "❌ Invalid amount.")
+            return
+    else:
+        try:
+            val = int(raw_val.rstrip("%"))
+            DB["promos"][code] = {"type": "pct", "val": val}
+        except ValueError:
+            bot.reply_to(m, "❌ Invalid percentage.")
+            return
+    save_data(DB)
+    bot.reply_to(m, f"✅ Promo <code>{code}</code> saved!", parse_mode="HTML")
+
+
+@bot.message_handler(commands=["delpromo"])
+def on_delpromo(m):
+    if not is_admin(m.from_user
