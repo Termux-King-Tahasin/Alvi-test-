@@ -1,4 +1,4 @@
-import os, json, urllib.request, telebot
+import os, time, json, urllib.request, telebot
 from telebot.types import InlineKeyboardMarkup as MK, InlineKeyboardButton as BTN
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
@@ -293,4 +293,15 @@ def on_cb(c):
 
 if __name__ == "__main__":
     print("Bot is running...")
-    bot.infinity_polling(skip_pending=True)
+    try:
+        bot.delete_webhook(drop_pending_updates=True)
+    except Exception:
+        pass
+    while True:
+        try:
+            bot.infinity_polling(skip_pending=True, timeout=30, long_polling_timeout=25)
+        except Exception as e:
+            if "409" in str(e):
+                time.sleep(5)
+            else:
+                time.sleep(3)
