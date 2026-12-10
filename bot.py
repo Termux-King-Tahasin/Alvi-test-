@@ -12,8 +12,52 @@ ADMIN_ID = int(os.getenv("ADMIN_ID", os.getenv("ADMIN_CHAT_ID", "0")).strip() or
 
 BKASH = "01XXXXXXXXX"
 NAGAD = "01950173170"
-BOOT_PRICE = 500
+
+# রুট সার্ভিসের ডিফল্ট প্রাইজ (পরবর্তীতে সহজেই বদলে নিতে পারবেন)
+BOOT_UNLOCK_PRICE = 300
+ROOT_FIX_PRICE = 400
+UNBRICK_PRICE = 500
+
 URL_ADMIN = "https://t.me/" + ADMIN_USER
+
+ROOT_SERVICES = {
+    "boot": {
+        "btn": f"🔓 বুটলোডার আনলক ({BOOT_UNLOCK_PRICE} TK)",
+        "title": "🔓 <b>বুটলোডার আনলক সার্ভিস</b>",
+        "desc": (
+            "ফোনের বুটলোডার আনলক ও প্রয়োজনীয় গাইডলাইন সাপোর্ট।\n"
+            "• শুরুর চার্জ: <b>{} TK</b>\n"
+            "• নোট: আনলকের আগে জরুরি ডেটা ব্যাকআপ রাখবেন।"
+        ).format(BOOT_UNLOCK_PRICE),
+        "price": BOOT_UNLOCK_PRICE,
+        "pkg": "Bootloader Unlock",
+        "ask": "📱 <b>বুটলোডার আনলক</b>\nফোনের <b>মডেল, Android/OS ভার্সন</b> এবং <b>PC আছে কি না</b> লিখে পাঠান:",
+    },
+    "root": {
+        "btn": f"⚙️ রুট (Magisk / KernelSU) ({ROOT_FIX_PRICE} TK)",
+        "title": "⚙️ <b>রুট সেটআপ সার্ভিস</b>",
+        "desc": (
+            "Magisk, KernelSU বা সংশ্লিষ্ট রুট সেটআপ ও ফিক্স সাপোর্ট।\n"
+            "• শুরুর চার্জ: <b>{} TK</b>\n"
+            "• নোট: বর্তমান ফোনের অবস্থা ও ভার্সন ঠিকভাবে জানাবেন।"
+        ).format(ROOT_FIX_PRICE),
+        "price": ROOT_FIX_PRICE,
+        "pkg": "Root Setup",
+        "ask": "⚙️ <b>রুট সেটআপ</b>\nফোনের <b>মডেল, Android ভার্সন</b> এবং <b>কাঙ্ক্ষিত রুট মেথড/PC স্ট্যাটাস</b> লিখে পাঠান:",
+    },
+    "unbrick": {
+        "btn": f"🛠️ আনব্রিক ও ফিক্স ({UNBRICK_PRICE} TK)",
+        "title": "🛠️ <b>আনব্রিক ও রিকভারি ফিক্স</b>",
+        "desc": (
+            "Bootloop, Soft-brick বা ফ্ল্যাশিং সমস্যার সমাধান।\n"
+            "• শুরুর চার্জ: <b>{} TK</b>\n"
+            "• নোট: ফোন এখন কীভাবে আটকে আছে তা সংক্ষেপে লিখবেন।"
+        ).format(UNBRICK_PRICE),
+        "price": UNBRICK_PRICE,
+        "pkg": "Unbrick & Fix",
+        "ask": "🛠️ <b>আনব্রিক ও ফিক্স</b>\nফোনের <b>মডেল, বর্তমান সমস্যা (Bootloop/Fastboot/Logo)</b> ও <b>PC আছে কি না</b> পাঠান:",
+    },
+}
 
 STOCK = {
     "non_root": [
@@ -26,11 +70,12 @@ STOCK = {
         ["dolphin", "DOLPHIN", "🟢 In Stock", "7d 500 TK, 15d 900 TK, 31d 1500 TK"],
     ],
     "root_srv": [
-        ["boot", "Bootloader Unlock, Root & Unbrick", "🟢 Active", f"Device model & Android version অনুযায়ী ({BOOT_PRICE} TK থেকে শুরু)"],
+        ["boot", "বুটলোডার আনলক", "🟢 Active", f"{BOOT_UNLOCK_PRICE} TK থেকে শুরু"],
+        ["root", "রুট (Magisk / KernelSU)", "🟢 Active", f"{ROOT_FIX_PRICE} TK থেকে শুরু"],
+        ["unbrick", "আনব্রিক ও ফিক্স", "🟢 Active", f"{UNBRICK_PRICE} TK থেকে শুরু"],
     ],
 }
 
-PROMOS = {"ALVI10": 10, "SAVE50": 50}
 STATES = {}
 CHAT_MODES = set()
 
@@ -92,7 +137,7 @@ def back_kb(cb="home"):
 
 def ai_chat_kb():
     return MK(row_width=1).add(
-        BTN("💎 Go to Shop & Order", callback_data="shop"),
+        BTN("🛒 Go to Panel Shop", callback_data="shop"),
         BTN("📩 Talk to Human Admin", url=URL_ADMIN),
         BTN("❌ Exit Live Chat", callback_data="home"),
     )
@@ -160,7 +205,7 @@ def on_inbox_text(m):
                 f"Buyer: {m.from_user.first_name} ({u})\n"
                 f"ID: <code>{uid}</code>\n"
                 f"Item: <b>{s['item']}</b> ({s['pkg']})\n"
-                f"UID/Device: <code>{s['uid_val']}</code>\n"
+                f"Details/UID: <code>{s['uid_val']}</code>\n"
                 f"Promo: {s['promo']}\n"
                 f"Amount: <b>{s['final']} TK</b>\n"
                 f"TrxID: <code>{t}</code>"
@@ -216,32 +261,50 @@ def on_cb(c):
                 reply_markup=back_kb(bk),
             )
         elif d == "root_srv":
+            kb = MK(row_width=1)
+            for sk, info in ROOT_SERVICES.items():
+                kb.add(BTN(info["btn"], callback_data=f"rsrv:{sk}"))
+            kb.add(BTN("« Back", callback_data="home"))
             bot.edit_message_text(
-                "📱 <b>ROOT SERVICE</b>",
+                "📱 <b>ROOT SERVICE — আলাদা ক্যাটাগরি বেছে নিন</b>",
                 cid,
                 mid,
                 parse_mode="HTML",
-                reply_markup=MK(row_width=1).add(BTN("🔓 Bootloader & Root (🟢 Active)", callback_data="rsrv:boot"), BTN("« Back", callback_data="home")),
+                reply_markup=kb,
             )
-        elif d == "rsrv:boot":
-            bot.edit_message_text(
-                f"<b>🔓 Bootloader & Root</b>\n\nRoot, Magisk/KernelSU & Unbrick help.\nStarting Charge: <b>{BOOT_PRICE} TK</b>",
-                cid,
-                mid,
-                parse_mode="HTML",
-                reply_markup=MK(row_width=1).add(BTN("⚡ Order", callback_data="ord_s:boot"), BTN("💳 Payment Info", callback_data="pay:root_srv"), BTN("« Back", callback_data="root_srv")),
-            )
-        elif d == "ord_s:boot":
-            STATES[uid] = {"step": "uid", "item": "Bootloader & Root", "pkg": "Root", "price": BOOT_PRICE}
-            bot.send_message(uid, "📱 <b>Bootloader & Root</b>\nSend <b>Phone Model & Android</b>:", parse_mode="HTML")
+        elif d.startswith("rsrv:"):
+            sk = d.split(":", 1)[1]
+            info = ROOT_SERVICES.get(sk)
+            if info:
+                bot.edit_message_text(
+                    f"{info['title']}\n\n{info['desc']}",
+                    cid,
+                    mid,
+                    parse_mode="HTML",
+                    reply_markup=MK(row_width=1).add(
+                        BTN("⚡ Order Now", callback_data=f"ord_s:{sk}"),
+                        BTN("💳 Payment Info", callback_data="pay:root_srv"),
+                        BTN("« Back", callback_data="root_srv"),
+                    ),
+                )
+        elif d.startswith("ord_s:"):
+            sk = d.split(":", 1)[1]
+            info = ROOT_SERVICES.get(sk)
+            if info:
+                STATES[uid] = {"step": "uid", "item": info["pkg"], "pkg": "Root Service", "price": info["price"]}
+                bot.send_message(uid, info["ask"], parse_mode="HTML")
         elif d == "shop":
             CHAT_MODES.discard(uid)
             bot.edit_message_text(
-                "💎 <b>FF PANEL SHOP</b>",
+                "🛒 <b>PANEL SHOP</b>",
                 cid,
                 mid,
                 parse_mode="HTML",
-                reply_markup=MK(row_width=1).add(BTN("🛡️ NON ROOT PANEL", callback_data="cat:non_root"), BTN("♻️ ROOT PANEL", callback_data="cat:root"), BTN("« Back", callback_data="home")),
+                reply_markup=MK(row_width=1).add(
+                    BTN("🛡️ NON ROOT PANEL", callback_data="cat:non_root"),
+                    BTN("♻️ ROOT PANEL", callback_data="cat:root"),
+                    BTN("« Back", callback_data="home"),
+                ),
             )
         elif d.startswith("cat:"):
             ck = d.split(":", 1)[1]
