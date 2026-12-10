@@ -78,7 +78,7 @@ def disc(price, code):
 
 def home_kb():
     kb = MK(row_width=2)
-    kb.add(BTN("📱 ROOT SERVICE", callback_data="root_srv"), BTN("💎 FF PANEL SHOP", callback_data="shop"))
+    kb.add(BTN("📱 ROOT SERVICE", callback_data="root_srv"), BTN("🛒 PANEL SHOP", callback_data="shop"))
     kb.add(BTN("📊 Live Stock", callback_data="stock"), BTN("💳 Payment Info", callback_data="pay:home"))
     kb.add(BTN("📂 Latest Files", url=URL_ADMIN), BTN("💬 Live Chat", callback_data="ai_chat"))
     kb.add(BTN("💬 ROOT FEEDBACK", url=URL_ADMIN), BTN("👤 PROFILE", callback_data="prof"))
