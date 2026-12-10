@@ -18,25 +18,55 @@ bot = telebot.TeleBot(BOT_TOKEN)
 STATES = {}
 CHAT_MODES = set()
 
-STORE_KNOWLEDGE = (
-    "You are the AI Live Chat Agent for ALVI ROOT SERVICE (Admin: @sheikhtasin1320). "
-    "Answer briefly, politely, and helpfully in Bangla/English matching the user. "
-    f"Payment numbers: Nagad {NAGAD}, bKash {BKASH}. "
-    "Promo codes: ALVI10 (10% off), SAVE50 (50 TK off). "
-    "Non-Root Panels: DRIP CLIENT (1d 30TK, 3d 70TK, 7d 140TK, 30d 430TK), DRIP WIRE (6h 30TK, 24h 90TK, 7d 340TK, 30d 850TK). "
-    "Root Panels: ANGRY MOD (1d 70TK, 7d 300TK, 30d 800TK), CRACK MASTER (1d 50TK, 7d 190TK, 30d 450TK), DOLPHIN (7d 500TK, 15d 900TK, 31d 1500TK). "
-    "Also offers Bootloader Unlock, Root, Magisk/KernelSU & Unbrick support."
-)
+STOCK_DATA = {
+    "non_root": [
+        ("drip_client", "DRIP CLIENT", "🟢 In Stock", "1d 30 TK, 3d 70 TK, 7d 140 TK, 30d 430 TK"),
+        ("drip_wire", "DRIP WIRE", "🟡 High Demand", "6h 30 TK, 24h 90 TK, 7d 340 TK, 30d 850 TK"),
+    ],
+    "root": [
+        ("angry_mod", "ANGRY MOD", "🟢 In Stock", "1d 70 TK, 7d 300 TK, 30d 800 TK"),
+        ("crack_master", "CRACK MASTER", "🟢 In Stock", "1d 50 TK, 7d 190 TK, 30d 450 TK"),
+        ("dolphin", "DOLPHIN", "🟢 In Stock", "7d 500 TK, 15d 900 TK, 31d 1500 TK"),
+    ],
+    "root_srv": [
+        ("boot", "Bootloader Unlock, Root & Unbrick", "🟢 Active", "Device model & Android version অনুযায়ী চার্জ"),
+    ],
+}
+
+
+def build_stock_summary():
+    lines = ["বর্তমানে আমাদের স্টকে যা যা আছে:\n"]
+    lines.append("🛡️ <b>Non-Root Panel:</b>")
+    for _, name, st, pr in STOCK_DATA["non_root"]:
+        lines.append(f"• <b>{name}</b> ({st}) — {pr}")
+    lines.append("\n♻️ <b>Root Panel:</b>")
+    for _, name, st, pr in STOCK_DATA["root"]:
+        lines.append(f"• <b>{name}</b> ({st}) — {pr}")
+    lines.append("\n📱 <b>Root Service:</b>")
+    for _, name, st, pr in STOCK_DATA["root_srv"]:
+        lines.append(f"• <b>{name}</b> ({st}) — {pr}")
+    lines.append("\nস্যার, আপনি কি নিতে চান?")
+    return "\n".join(lines)
 
 
 def ask_ai_agent(user_msg):
-    low = (user_msg or "").lower()
+    low = (user_msg or "").lower().strip()
+    stock_txt = build_stock_summary()
+
+    if any(w in low for w in ["hi", "hello", "hey", "সালাম", "assalamu", "আসসালামু", "ki ki", "কি কি", "stock", "স্টক", "ache", "আছে", "menu", "মেনু"]):
+        return f"আসসালামু আলাইকুম স্যার! <b>ALVI ROOT SERVICE</b>-এ স্বাগতম।\n\n{stock_txt}"
+
     if GEMINI_KEY:
         try:
+            prompt = (
+                "You are a polite AI sales agent for ALVI ROOT SERVICE. "
+                "Always address the customer respectfully as 'স্যার' (Sir). "
+                "Mention available stock items clearly when asked, and always end by asking 'স্যার, আপনি কি নিতে চান?' "
+                f"Payment numbers: Nagad {NAGAD}, bKash {BKASH}. Promo codes: ALVI10 (10% off), SAVE50 (50 TK off).\n"
+                f"Current Stock:\n{stock_txt}\n\nCustomer message: {user_msg}"
+            )
             url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_KEY}"
-            payload = {
-                "contents": [{"parts": [{"text": f"{STORE_KNOWLEDGE}\n\nCustomer: {user_msg}"}]}]
-            }
+            payload = {"contents": [{"parts": [{"text": prompt}]}]}
             req = urllib.request.Request(
                 url,
                 data=json.dumps(payload).encode("utf-8"),
@@ -51,18 +81,25 @@ def ask_ai_agent(user_msg):
         except Exception:
             pass
 
+    for cat in ("non_root", "root", "root_srv"):
+        for _, name, st, pr in STOCK_DATA[cat]:
+            if name.lower() in low or any(part in low for part in name.lower().split()):
+                return (
+                    f"স্যার, <b>{name}</b> ({st}) এর তথ্য:\n"
+                    f"• প্যাকেজ/দাম: {pr}\n"
+                    f"• পেমেন্ট: Nagad <code>{NAGAD}</code> / bKash <code>{BKASH}</code>\n\n"
+                    "স্যার, আপনি কি এই প্যাকেজটি নিতে চান? (নিলে কোন প্যাকেজ লাগবে বলুন)"
+                )
+
     if any(w in low for w in ["nagad", "bkash", "payment", "পেমেন্ট", "নগদ", "বিকাশ"]):
-        return f"💳 পেমেন্ট নম্বর:\n• Nagad: <code>{NAGAD}</code>\n• bKash: <code>{BKASH}</code>\nপেমেন্ট করে TrxID দিয়ে অর্ডার করতে পারেন।"
-    if any(w in low for w in ["dolphin", "ডলফিন"]):
-        return "🐬 <b>DOLPHIN (Root)</b> প্রাইস:\n• 7 Days - 500 TK\n• 15 Days - 900 TK\n• 31 Days - 1500 TK"
-    if any(w in low for w in ["price", "দাম", "panel", "প্যানেল", "root", "রুট"]):
-        return "💎 আমাদের Non-Root ও Root প্যানেল আছে। দোকান থেকে প্যানেল বেছে সরাসরি Buy বাটনে চাপতে পারেন, অথবা নির্দিষ্ট প্যানেলের নাম লিখুন।"
-    if any(w in low for w in ["promo", "discount", "ছাড়", "প্রোমো"]):
-        return "🎟️ প্রোমো কোড: <code>ALVI10</code> (10% ছাড়) এবং <code>SAVE50</code> (50 TK ছাড়)।"
-    return (
-        "🤖 <b>AI Live Agent:</b> আপনার মেসেজটি পেয়েছি! প্যানেলের দাম, পেমেন্ট বা রুট সাপোর্ট সম্পর্কে জানতে প্রশ্ন করুন—"
-        f"অথবা সরাসরি অ্যাডমিনের সাথে কথা বলতে @{ADMIN_USER}-এ নক দিন।"
-    )
+        return (
+            f"স্যার, আমাদের পেমেন্ট নম্বর:\n"
+            f"• Nagad: <code>{NAGAD}</code>\n"
+            f"• bKash: <code>{BKASH}</code>\n\n"
+            f"{stock_txt}"
+        )
+
+    return f"স্যার, আপনার মেসেজটি বুঝেছি।\n\n{stock_txt}"
 
 
 def disc(price, code):
@@ -91,6 +128,7 @@ def back_kb(cb="home"):
 
 def ai_chat_kb():
     kb = MK(row_width=1)
+    kb.add(BTN("💎 Go to Shop & Order", callback_data="shop"))
     kb.add(BTN("📩 Talk to Human Admin", url=URL_ADMIN))
     kb.add(BTN("❌ Exit Live Chat", callback_data="home"))
     return kb
@@ -102,6 +140,28 @@ def on_start(m):
     CHAT_MODES.discard(m.from_user.id)
     txt = "✨ <b>WELCOME TO ALVI ROOT SERVICE</b> ✨\n\n🛡️ 100% Trusted & Secure\n⚡ Instant Auto Delivery\n🎧 24/7 Support Available\n\nSelect a service:"
     bot.send_message(m.chat.id, txt, parse_mode="HTML", reply_markup=home_kb())
+
+
+@bot.message_handler(commands=["setstock"])
+def on_setstock(m):
+    if ADMIN_ID and m.from_user.id != ADMIN_ID:
+        return
+    p = (m.text or "").split(maxsplit=2)
+    if len(p) < 3:
+        bot.reply_to(m, "Use: <code>/setstock dolphin Out of Stock</code>", parse_mode="HTML")
+        return
+    k, st = p[1].strip().lower(), p[2].strip()
+    ok = False
+    for cat in ("non_root", "root", "root_srv"):
+        new_list = []
+        for key, name, old_st, pr in STOCK_DATA[cat]:
+            if key == k:
+                new_list.append((key, name, st, pr))
+                ok = True
+            else:
+                new_list.append((key, name, old_st, pr))
+        STOCK_DATA[cat] = new_list
+    bot.reply_to(m, f"✅ <b>{k}</b> -> <b>{st}</b>" if ok else "❌ Key not found.", parse_mode="HTML")
 
 
 @bot.message_handler(func=lambda m: m.from_user.id in STATES)
@@ -150,20 +210,14 @@ def on_cb(c):
             STATES.pop(c.from_user.id, None)
             CHAT_MODES.add(c.from_user.id)
             bot.edit_message_text(
-                "🤖 <b>AI LIVE CHAT STARTED</b>\n\nএখন আপনার প্রশ্ন বা সমস্যা লিখে পাঠান—AI এজেন্ট সাথে সাথে উত্তর দেবে।",
+                f"🤖 <b>AI LIVE CHAT</b>\n\n{build_stock_summary()}",
                 cid,
                 mid,
                 parse_mode="HTML",
                 reply_markup=ai_chat_kb(),
             )
         elif d == "stock":
-            stxt = (
-                "📊 <b>LIVE STOCK RADAR</b>\n\n"
-                "🛡️ Non-Root: DRIP CLIENT (🟢 In Stock), DRIP WIRE (🟡 High Demand)\n"
-                "♻️ Root: ANGRY MOD (🟢 In Stock), CRACK MASTER (🟢 In Stock), DOLPHIN (🟢 In Stock)\n"
-                "📱 Root Service: 🟢 Active"
-            )
-            bot.edit_message_text(stxt, cid, mid, parse_mode="HTML", reply_markup=back_kb("home"))
+            bot.edit_message_text(f"📊 <b>LIVE STOCK RADAR</b>\n\n{build_stock_summary()}", cid, mid, parse_mode="HTML", reply_markup=back_kb("home"))
         elif d.startswith("pay:"):
             bk = d.split(":", 1)[1]
             ptxt = f"💳 <b>PAYMENT METHODS</b>\n\nbKash: <code>{BKASH}</code>\nNagad: <code>{NAGAD}</code>\n\nPay & send TrxID or message @{ADMIN_USER}."
@@ -178,6 +232,7 @@ def on_cb(c):
             STATES[c.from_user.id] = {"step": "uid", "item": "Bootloader & Root", "pkg": "Root", "price": 0}
             bot.send_message(c.from_user.id, "📱 <b>Bootloader & Root</b>\nSend <b>Phone Model & Android</b>:", parse_mode="HTML")
         elif d == "shop":
+            CHAT_MODES.discard(c.from_user.id)
             kb = MK(row_width=1).add(BTN("🛡️ NON ROOT PANEL", callback_data="cat:non_root"), BTN("♻️ ROOT PANEL", callback_data="cat:root"), BTN("« Back", callback_data="home"))
             bot.edit_message_text("💎 <b>FF PANEL SHOP</b>", cid, mid, parse_mode="HTML", reply_markup=kb)
         elif d.startswith("cat:"):
@@ -221,10 +276,10 @@ def on_cb(c):
             act, bid = d.split(":", 1)
             bid = int(bid)
             if act == "ok":
-                bot.send_message(bid, f"🎉 Order Approved! Contact @{ADMIN_USER}.")
+                bot.send_message(bid, f"🎉 স্যার, আপনার অর্ডার Approve হয়েছে! বিস্তারিত বা কী-এর জন্য @{ADMIN_USER}-এ যোগাযোগ করুন।")
                 bot.edit_message_text((c.message.html_text or c.message.text) + "\n\n✅ APPROVED", cid, mid, parse_mode="HTML")
             else:
-                bot.send_message(bid, f"❌ Order Rejected. Contact @{ADMIN_USER}.")
+                bot.send_message(bid, f"❌ স্যার, আপনার অর্ডারটি Rejected হয়েছে। সাহায্যের জন্য @{ADMIN_USER}-কে মেসেজ দিন।")
                 bot.edit_message_text((c.message.html_text or c.message.text) + "\n\n❌ REJECTED", cid, mid, parse_mode="HTML")
         elif d == "prof":
             u = c.from_user
