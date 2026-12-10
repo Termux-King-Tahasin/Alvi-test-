@@ -97,4 +97,28 @@ def start_markup():
         InlineKeyboardButton("👤 PROFILE", callback_data="profile"),
     )
     kb.add(
-        InlineKeyboardButton
+        InlineKeyboardButton("📂 Latest Files", url=LATEST_FILES_URL),
+        InlineKeyboardButton("💬 Live Chat", url=f"https://t.me/{ADMIN_USERNAME}"),
+    )
+    kb.add(
+        InlineKeyboardButton("💬 ROOT FEEDBACK", url=FEEDBACK_URL),
+    )
+    kb.add(
+        InlineKeyboardButton("🆘 SUPPORT", url=f"https://t.me/{ADMIN_USERNAME}"),
+    )
+    return kb
+
+
+def root_menu_markup():
+    kb = InlineKeyboardMarkup(row_width=1)
+    for key, val in ROOT_SERVICES.items():
+        kb.add(InlineKeyboardButton(val[0], callback_data=f"root_item:{key}"))
+    kb.add(InlineKeyboardButton("« Back to Menu", callback_data="home"))
+    return kb
+
+
+def root_detail_markup():
+    kb = InlineKeyboardMarkup(row_width=1)
+    kb.add(
+        InlineKeyboardButton(
+            "📩 Contact Admin to Buy", url=f"
