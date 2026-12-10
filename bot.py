@@ -61,7 +61,7 @@ FF_PANELS = {
 
 def start_text():
     return (
-        "✨ <b>WELCOME TO BADHON SERVICE</b> ✨\n\n"
+        "✨ <b>WELCOME TO ALVI ROOT SERVICE</b> ✨\n\n"
         "🛡️ 100% Trusted & Secure\n"
         "⚡ Instant Auto Delivery\n"
         "🎧 24/7 Support Available\n\n"
