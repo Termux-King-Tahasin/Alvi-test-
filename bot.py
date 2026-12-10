@@ -1,8 +1,4 @@
-import os
-import time
-import json
-import urllib.request
-import telebot
+import os, time, json, urllib.request, telebot
 from telebot.types import InlineKeyboardMarkup as MK, InlineKeyboardButton as BTN
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
@@ -12,9 +8,7 @@ if not BOT_TOKEN:
 ADMIN_USER = "sheikhtasin1320"
 ADMIN_ID = int(os.getenv("ADMIN_ID", os.getenv("ADMIN_CHAT_ID", "0")).strip() or "0")
 GEMINI_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-
-BKASH = "01XXXXXXXXX"
-NAGAD = "01950173170"
+BKASH, NAGAD = "01XXXXXXXXX", "01950173170"
 URL_ADMIN = "https://t.me/" + ADMIN_USER
 DATA_FILE = "bot_data.json"
 
@@ -32,21 +26,11 @@ DEFAULT_STOCK = {
         ["boot", "Bootloader Unlock, Root & Unbrick", "🟢 Active", "Device model & Android version অনুযায়ী চার্জ"],
     ],
 }
-
-DEFAULT_PROMOS = {
-    "ALVI10": {"type": "pct", "val": 10},
-    "SAVE50": {"type": "flat", "val": 50},
-}
+DEFAULT_PROMOS = {"ALVI10": {"type": "pct", "val": 10}, "SAVE50": {"type": "flat", "val": 50}}
 
 
 def load_data():
-    base = {
-        "stock": json.loads(json.dumps(DEFAULT_STOCK)),
-        "promos": json.loads(json.dumps(DEFAULT_PROMOS)),
-        "users": [],
-        "blocked": [],
-        "orders": {},
-    }
+    base = {"stock": json.loads(json.dumps(DEFAULT_STOCK)), "promos": json.loads(json.dumps(DEFAULT_PROMOS)), "users": [], "blocked": [], "orders": {}}
     if not os.path.exists(DATA_FILE):
         save_data(base)
         return base
@@ -70,10 +54,22 @@ def save_data(data):
 
 
 DB = load_data()
-STATES = {}
-CHAT_MODES = set()
-CHAT_HISTORY = {}
-PENDING_DELIVERY = {}
+STATES, CHAT_MODES, CHAT_HISTORY, PENDING_DELIVERY = {}, set(), {}, {}
+bot = telebot.TeleBot(BOT_TOKEN)
+
+
+def is_admin(uid):
+    return bool(ADMIN_ID and uid == ADMIN_ID)
+
+
+def is_blocked(uid):
+    return uid in DB["blocked"]
+
+
+def track_user(uid):
+    if uid and uid not in DB["users"]:
+        DB["users"].append(uid)
+        save_data(DB)
 
 
 def notify_admin_error(msg):
@@ -84,105 +80,61 @@ def notify_admin_error(msg):
             pass
 
 
-def track_user(uid):
-    if uid and uid not in DB["users"]:
-        DB["users"].append(uid)
-        save_data(DB)
-
-
-def is_blocked(uid):
-    return uid in DB["blocked"]
-
-
-bot = telebot.TeleBot(BOT_TOKEN)
-
-
 def build_stock_summary():
-    st_data = DB["stock"]
-    lines = ["বর্তমানে আমাদের স্টকে যা যা আছে:\n"]
-    lines.append("🛡️ <b>Non-Root Panel:</b>")
-    for _, name, st, pr in st_data["non_root"]:
-        lines.append(f"• <b>{name}</b> ({st}) — {pr}")
-    lines.append("\n♻️ <b>Root Panel:</b>")
-    for _, name, st, pr in st_data["root"]:
-        lines.append(f"• <b>{name}</b> ({st}) — {pr}")
-    lines.append("\n📱 <b>Root Service:</b>")
-    for _, name, st, pr in st_data["root_srv"]:
-        lines.append(f"• <b>{name}</b> ({st}) — {pr}")
-    lines.append("\nস্যার, আপনি কি নিতে চান?")
-    return "\n".join(lines)
+    d = DB["stock"]
+    out = ["বর্তমানে আমাদের স্টকে যা যা আছে:\n", "🛡️ <b>Non-Root Panel:</b>"]
+    out += [f"• <b>{n}</b> ({s}) — {p}" for _, n, s, p in d["non_root"]]
+    out.append("\n♻️ <b>Root Panel:</b>")
+    out += [f"• <b>{n}</b> ({s}) — {p}" for _, n, s, p in d["root"]]
+    out.append("\n📱 <b>Root Service:</b>")
+    out += [f"• <b>{n}</b> ({s}) — {p}" for _, n, s, p in d["root_srv"]]
+    out.append("\nস্যার, আপনি কি নিতে চান?")
+    return "\n".join(out)
 
 
 def push_history(uid, role, text):
-    hist = CHAT_HISTORY.setdefault(uid, [])
-    hist.append(f"{role}: {text}")
-    if len(hist) > 8:
-        CHAT_HISTORY[uid] = hist[-8:]
+    h = CHAT_HISTORY.setdefault(uid, [])
+    h.append(f"{role}: {text}")
+    if len(h) > 8:
+        CHAT_HISTORY[uid] = h[-8:]
 
 
 def ask_ai_agent(uid, user_msg):
     low = (user_msg or "").lower().strip()
     stock_txt = build_stock_summary()
     push_history(uid, "Customer", user_msg)
-
     if any(w in low for w in ["hi", "hello", "hey", "সালাম", "assalamu", "আসসালামু", "ki ki", "কি কি", "stock", "স্টক", "ache", "আছে", "menu", "মেনু"]):
         ans = f"আসসালামু আলাইকুম স্যার! <b>ALVI ROOT SERVICE</b>-এ স্বাগতম।\n\n{stock_txt}"
         push_history(uid, "Assistant", ans)
         return ans
-
     if GEMINI_KEY:
         try:
-            history_block = "\n".join(CHAT_HISTORY.get(uid, [])[:-1])
-            promo_list = ", ".join(DB["promos"].keys()) or "None"
+            hist = "\n".join(CHAT_HISTORY.get(uid, [])[:-1])
+            promos = ", ".join(DB["promos"].keys()) or "None"
             prompt = (
-                "You are a polite AI sales agent for ALVI ROOT SERVICE. "
-                "Always address the customer respectfully as 'স্যার' (Sir). "
-                "Reply in clear Bengali (or matching user language) concisely and helpfully. "
-                "Mention available stock/prices accurately and end with 'স্যার, আপনি কি নিতে চান?' when relevant. "
-                f"Payment numbers: Nagad {NAGAD}, bKash {BKASH}. Active promos: {promo_list}.\n"
-                f"Current Stock:\n{stock_txt}\n\n"
-                f"Recent conversation:\n{history_block}\n\n"
-                f"Customer message: {user_msg}"
+                "You are a polite AI sales agent for ALVI ROOT SERVICE. Address customer as 'স্যার'. "
+                "Reply clearly in Bengali concisely. Mention stock/prices accurately and end with 'স্যার, আপনি কি নিতে চান?' when relevant. "
+                f"Nagad {NAGAD}, bKash {BKASH}. Promos: {promos}.\nStock:\n{stock_txt}\n\nHistory:\n{hist}\n\nCustomer: {user_msg}"
             )
             url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_KEY}"
-            payload = {"contents": [{"parts": [{"text": prompt}]}]}
-            req = urllib.request.Request(
-                url,
-                data=json.dumps(payload).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
+            req = urllib.request.Request(url, data=json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
             with urllib.request.urlopen(req, timeout=12) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-                txt = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                txt = json.loads(resp.read().decode("utf-8"))["candidates"][0]["content"]["parts"][0]["text"].strip()
                 if txt:
                     push_history(uid, "Assistant", txt)
                     return txt
         except Exception as e:
             notify_admin_error(f"Gemini error: {e}")
-
     for cat in ("non_root", "root", "root_srv"):
         for _, name, st, pr in DB["stock"][cat]:
-            if name.lower() in low or any(part in low for part in name.lower().split()):
-                ans = (
-                    f"স্যার, <b>{name}</b> ({st}) এর তথ্য:\n"
-                    f"• প্যাকেজ/দাম: {pr}\n"
-                    f"• পেমেন্ট: Nagad <code>{NAGAD}</code> / bKash <code>{BKASH}</code>\n\n"
-                    "স্যার, আপনি কি নিতে চান? (নিলে কোন প্যাকেজ লাগবে বলুন)"
-                )
+            if name.lower() in low or any(w in low for w in name.lower().split()):
+                ans = f"স্যার, <b>{name}</b> ({st}) এর তথ্য:\n• প্যাকেজ/দাম: {pr}\n• পেমেন্ট: Nagad <code>{NAGAD}</code> / bKash <code>{BKASH}</code>\n\nস্যার, আপনি কি নিতে চান?"
                 push_history(uid, "Assistant", ans)
                 return ans
-
     if any(w in low for w in ["nagad", "bkash", "payment", "পেমেন্ট", "নগদ", "বিকাশ"]):
-        ans = (
-            f"স্যার, আমাদের পেমেন্ট নম্বর:\n"
-            f"• Nagad: <code>{NAGAD}</code>\n"
-            f"• bKash: <code>{BKASH}</code>\n\n"
-            f"{stock_txt}"
-        )
+        ans = f"স্যার, পেমেন্ট নম্বর:\n• Nagad: <code>{NAGAD}</code>\n• bKash: <code>{BKASH}</code>\n\n{stock_txt}"
         push_history(uid, "Assistant", ans)
         return ans
-
     ans = f"স্যার, আপনার মেসেজটি বুঝেছি।\n\n{stock_txt}"
     push_history(uid, "Assistant", ans)
     return ans
@@ -194,10 +146,10 @@ def disc(price, code):
         return price, "None"
     p = DB["promos"][c]
     if p["type"] == "flat":
-        val = int(p["val"])
-        return max(0, price - val), f"{c} (-{val} TK)"
-    pct = int(p["val"])
-    return max(0, round(price * (100 - pct) / 100)), f"{c} (-{pct}%)"
+        v = int(p["val"])
+        return max(0, price - v), f"{c} (-{v} TK)"
+    v = int(p["val"])
+    return max(0, round(price * (100 - v) / 100)), f"{c} (-{v}%)"
 
 
 def home_kb():
@@ -205,93 +157,3 @@ def home_kb():
     kb.add(BTN("📱 ROOT SERVICE", callback_data="root_srv"), BTN("💎 FF PANEL SHOP", callback_data="shop"))
     kb.add(BTN("📊 Live Stock", callback_data="stock"), BTN("💳 Payment Info", callback_data="pay:home"))
     kb.add(BTN("📂 Latest Files", url=URL_ADMIN), BTN("💬 Live Chat", callback_data="ai_chat"))
-    kb.add(BTN("💬 ROOT FEEDBACK", url=URL_ADMIN), BTN("👤 PROFILE", callback_data="prof"))
-    kb.add(BTN("🆘 SUPPORT", url=URL_ADMIN))
-    return kb
-
-
-def back_kb(cb="home"):
-    return MK().add(BTN("« Back", callback_data=cb))
-
-
-def ai_chat_kb():
-    kb = MK(row_width=1)
-    kb.add(BTN("💎 Go to Shop & Order", callback_data="shop"))
-    kb.add(BTN("📩 Talk to Human Admin", url=URL_ADMIN))
-    kb.add(BTN("❌ Exit Live Chat", callback_data="home"))
-    return kb
-
-
-def is_admin(uid):
-    return bool(ADMIN_ID and uid == ADMIN_ID)
-
-
-@bot.message_handler(commands=["start"])
-def on_start(m):
-    uid = m.from_user.id
-    if is_blocked(uid):
-        return
-    track_user(uid)
-    STATES.pop(uid, None)
-    CHAT_MODES.discard(uid)
-    txt = (
-        "✨ <b>WELCOME TO ALVI ROOT SERVICE</b> ✨\n\n"
-        "🛡️ 100% Trusted & Secure\n"
-        "⚡ Instant Auto Delivery\n"
-        "🎧 24/7 Support Available\n\n"
-        "Select a service:"
-    )
-    bot.send_message(m.chat.id, txt, parse_mode="HTML", reply_markup=home_kb())
-
-
-@bot.message_handler(commands=["setstock"])
-def on_setstock(m):
-    if not is_admin(m.from_user.id):
-        return
-    p = (m.text or "").split(maxsplit=2)
-    if len(p) < 3:
-        bot.reply_to(m, "Use: <code>/setstock dolphin Out of Stock</code>", parse_mode="HTML")
-        return
-    k, st = p[1].strip().lower(), p[2].strip()
-    ok = False
-    for cat in ("non_root", "root", "root_srv"):
-        for item in DB["stock"][cat]:
-            if item[0].lower() == k:
-                item[2] = st
-                ok = True
-    if ok:
-        save_data(DB)
-    bot.reply_to(m, f"✅ <b>{k}</b> -> <b>{st}</b>" if ok else "❌ Key not found.", parse_mode="HTML")
-
-
-@bot.message_handler(commands=["addpromo"])
-def on_addpromo(m):
-    if not is_admin(m.from_user.id):
-        return
-    parts = (m.text or "").split()
-    if len(parts) < 3:
-        bot.reply_to(m, "Use:\n<code>/addpromo VIP20 20</code> (20% off)\n<code>/addpromo FLAT100 100TK</code> (100 TK off)", parse_mode="HTML")
-        return
-    code = parts[1].strip().upper()
-    raw_val = parts[2].strip().upper()
-    if raw_val.endswith("TK"):
-        try:
-            val = int(raw_val[:-2])
-            DB["promos"][code] = {"type": "flat", "val": val}
-        except ValueError:
-            bot.reply_to(m, "❌ Invalid amount.")
-            return
-    else:
-        try:
-            val = int(raw_val.rstrip("%"))
-            DB["promos"][code] = {"type": "pct", "val": val}
-        except ValueError:
-            bot.reply_to(m, "❌ Invalid percentage.")
-            return
-    save_data(DB)
-    bot.reply_to(m, f"✅ Promo <code>{code}</code> saved!", parse_mode="HTML")
-
-
-@bot.message_handler(commands=["delpromo"])
-def on_delpromo(m):
-    if not is_admin(m.from_user
