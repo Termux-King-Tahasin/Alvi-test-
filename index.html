@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>আলভী সাউন্ড সিস্টেম & ডেকোরেশন</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #161f32;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --accent: #f59e0b;
+      --success: #22c55e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans Bengali', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+      line-height: 1.5;
+    }
+
+    .app { max-width: 480px; margin: auto; min-height: 100vh; }
+
+    /* Header & Banner */
+    .banner {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1d4ed8 100%);
+      padding: 20px 16px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 8px 25px rgba(29, 78, 216, 0.35);
+      text-align: center;
+      position: relative;
+    }
+    .banner-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid var(--accent);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+    .banner h1 { font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .banner p { font-size: 13px; color: #cbd5e1; margin-bottom: 12px; }
+    .banner-contact {
+      display: inline-flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .b-btn {
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .b-call { background: #16a34a; }
+    .b-wa { background: #25d366; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 14px 16px 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: #60a5fa;
+    }
+
+    /* Package Cards */
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      padding: 10px 16px 4px;
+      color: #e2e8f0;
+    }
+    .cards {
+      padding: 8px 16px 16px;
+      display: grid;
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .card.selected {
+      border-color: var(--accent);
+      background: #1e293b;
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.25);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .card-cat {
+      font-size: 11px;
+      font-weight: 700;
+      color: #38bdf8;
+      text-transform: uppercase;
+    }
+    .card-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: #4ade80;
+      white-space: nowrap;
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .card-desc { font-size: 13px; color: var(--muted); }
+
+    /* Booking Form */
+    .panel {
+      margin: 0 16px 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .panel h2 { font-size: 16px; margin-bottom: 12px; color: var(--accent); }
+    .summary-box {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .summary-row strong { color: #4ade80; }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .field input:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .pay-box {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px dashed #60a5fa;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      color: #bfdbfe;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--success);
+      color: #052e16;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .msg {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #4ade80;
+    }
+    .msg.error { color: #f87171; }
+
+    /* Bottom Floating Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      max-width: 480px;
+      margin: auto;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 8px;
+      z-index: 100;
+    }
+    .nav-btn {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .nav-btn span { font-size: 20px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="banner">
+      <div class="banner-badge">✨ বিশ্বস্ত ও প্রিমিয়াম সার্ভিস</div>
+      <h1>আলভী সাউন্ড সিস্টেম & ডেকোরেশন</h1>
+      <p>বিয়ে, গায়ে হলুদ, মাহফিল ও যেকোনো অনুষ্ঠানের জন্য</p>
+      <div class="banner-contact">
+        <a href="tel:01950173170" class="b-btn b-call">📞 কল করুন</a>
+        <a href="https://wa.me/8801950173170" target="_blank" class="b-btn b-wa">💬 WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="filterPackages('all', this)">সব প্যাকেজ</button>
+      <button class="tab-btn" onclick="filterPackages('sound', this)">🔊 সাউন্ড সিস্টেম</button>
+      <button class="tab-btn" onclick="filterPackages('decoration', this)">✨ ডেকোরেশন</button>
+      <button class="tab-btn" onclick="filterPackages('lighting', this)">💡 লাইটিং</button>
+      <button class="tab-btn" onclick="filterPackages('rental', this)">🪑 রেন্টাল</button>
+    </div>
+
+    <div class="section-title">প্যাকেজ সিলেক্ট করুন</div>
+    <div class="cards" id="packageList"></div>
+
+    <div class="panel" id="bookingPanel">
+      <h2>📅 বুকিং ফর্ম</h2>
+      <div class="summary-box">
+        <div class="summary-row"><span>সিলেক্টেড প্যাকেজ:</span><strong id="selName">কিছু সিলেক্ট করা হয়নি</strong></div>
+        <div class="summary-row"><span>ডেমো ভাড়া:</span><strong id="selPrice">0 TK</strong></div>
+      </div>
+
+      <div class="field">
+        <label>আপনার নাম</label>
+        <input type="text" id="custName" placeholder="আপনার পূর্ণ নাম লিখুন" />
+      </div>
+      <div class="field">
+        <label>মোবাইল নম্বর</label>
+        <input type="tel" id="custPhone" placeholder="01XXXXXXXXX" />
+      </div>
+      <div class="field">
+        <label>অনুষ্ঠানের তারিখ</label>
+        <input type="date" id="eventDate" />
+      </div>
+      <div class="field">
+        <label>অনুষ্ঠানের ঠিকানা / লোকেশন</label>
+        <input type="text" id="eventLoc" placeholder="গ্রাম, বাজার বা এলাকার নাম" />
+      </div>
+      <div class="field">
+        <label>অতিরিক্ত নোট (ঐচ্ছিক)</label>
+        <textarea id="eventNote" rows="2" placeholder="যেমন: ২টি অতিরিক্ত মাইক লাগবে"></textarea>
+      </div>
+
+      <div class="pay-box">
+        <strong>বুকিং কনফার্ম করতে:</strong><br/>
+        bKash / Nagad (Send Money): <strong>01950173170</strong><br/>
+        (অ্যাডভান্স না পাঠিয়েও চাইলে সরাসরি কল/বুকিং রিকোয়েস্ট পাঠাতে পারেন)
+      </div>
+
+      <div class="field">
+        <label>TrxID / সেন্ডার নম্বর (যদি অ্যাডভান্স করে থাকেন)</label>
+        <input type="text" id="trxId" placeholder="ঐচ্ছিক — যেমন: 9A7B6C5D" />
+      </div>
+
+      <button class="submit-btn" id="submitBtn" onclick="submitBooking()">✅ বুকিং কনফার্ম করুন</button>
+      <div class="msg" id="bookingMsg"></div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="nav-btn" onclick="window.scrollTo({top:0, behavior:'smooth'})"><span>🏠</span>হোম</button>
+    <button class="nav-btn" onclick="document.getElementById('bookingPanel').scrollIntoView({behavior:'smooth'})"><span>📅</span>বুকিং</button>
+    <a class="nav-btn" href="https://wa.me/8801950173170" target="_blank"><span>💬</span>হোয়াটসঅ্যাপ</a>
+    <a class="nav-btn" href="tel:01950173170"><span>📞</span>কল করুন</a>
+  </div>
+
+  <script>
+    // টেলিগ্রাম অ্যালার্টের জন্য আপনার টোকেন ও চ্যাট আইডি এখানে বসান (ঐচ্ছিক)
+    const BOT_TOKEN = ""; 
+    const CHAT_ID = "";
+
+    const packages = [
+      { id: "snd1", cat: "sound", catLabel: "সাউন্ড সিস্টেম", name: "মিনি সাউন্ড প্যাকেজ", desc: "২টি টপ বক্স, ১টি মিক্সার, ২টি কর্ডলেস মাইক (ছোট অনুষ্ঠানের জন্য)", price: 3500 },
+      { id: "snd2", cat: "sound", catLabel: "সাউন্ড সিস্টেম", name: "স্ট্যান্ডার্ড বিয়ে/মাহফিল সাউন্ড", desc: "৪টি টপ + ২টি বেজ, মিক্সার, ৪টি মাইক, অপারেটরসহ", price: 8500 },
+      { id: "snd3", cat: "sound", catLabel: "সাউন্ড সিস্টেম", name: "গ্র্যান্ড কনসার্ট/বড় ইভেন্ট সাউন্ড", desc: "৮টি লাইন অ্যারে/টপ + ৪টি ডাবল বেজ, ডিজিটাল মিক্সার ও সম্পূর্ণ সেটআপ", price: 18000 },
+      { id: "dec1", cat: "decoration", catLabel: "ডেকোরেশন", name: "গায়ে হলুদ স্টেজ ডেকোরেশন", desc: "কৃত্রিম ফুল, ফ্যাব্রিক ব্যাকড্রপ, সোফা ও কার্পেট সেটআপ", price: 12000 },
+      { id: "dec2", cat: "decoration", catLabel: "ডেকোরেশন", name: "বিয়ের স্টেজ ও গেট প্যাকেজ", desc: "আকর্ষণীয় ফুলের গেট + প্রিমিয়াম ব্রাইডাল স্টেজ ডেকোরেশন", price: 25000 },
+      { id: "lgt1", cat: "lighting", catLabel: "লাইটিং", name: "বাড়ি ও গেট লাইটিং প্যাকেজ", desc: "মরিচ বাতি/এলইডি ঝালর, ফ্লাড লাইট ও গেট লাইটিং", price: 6000 },
+      { id: "lgt2", cat: "lighting", catLabel: "লাইটিং", name: "ডিজে ও স্টেজ লাইটিং", desc: "মুভিং হেড, লেজার, পার-ক্যান লাইট ও স্মোক মেশিন", price: 7500 },
+      { id: "rnt1", cat: "rental", catLabel: "রেন্টাল", name: "চেয়ার-টেবিল ও প্যান্ডেল সেট", desc: "১০০টি চেয়ার, ১০টি টেবিল ও শামিয়ানা/প্যান্ডেল", price: 9000 },
+      { id: "rnt2", cat: "rental", catLabel: "রেন্টাল", name: "জেনারেটর সার্ভিস", desc: "সারা রাতের ব্যাকআপের জন্য সাইলেন্ট জেনারেটর (জ্বালানি আলাদা)", price: 4500 }
+    ];
+
+    let selectedPkg = null;
+
+    function renderPackages(filter = "all") {
+      const list = document.getElementById("packageList");
+      const items = filter === "all" ? packages : packages.filter(p => p.cat === filter);
+      list.innerHTML = items.map(p => `
+        <div class="card ${selectedPkg && selectedPkg.id === p.id ? 'selected' : ''}" onclick="selectPackage('${p.id}')">
+          <div class="card-top">
+            <div class="card-cat">${p.catLabel}</div>
+            <div class="card-price">৳${p.price.toLocaleString('en-IN')}</div>
+          </div>
+          <div class="card-title">${p.name}</div>
+          <div class="card-desc">${p.desc}</div>
+        </div>
+      `).join("");
+    }
+
+    function filterPackages(cat, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderPackages(cat);
+    }
+
+    function selectPackage(id) {
+      selectedPkg = packages.find(p => p.id === id);
+      document.getElementById("selName").innerText = selectedPkg.name;
+      document.getElementById("selPrice").innerText = selectedPkg.price + " TK";
+      renderPackages(document.querySelector(".tab-btn.active").innerText.includes("সব") ? "all" : selectedPkg.cat);
+      document.getElementById("bookingPanel").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function submitBooking() {
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const date = document.getElementById("eventDate").value;
+      const loc = document.getElementById("eventLoc").value.trim();
+      const note = document.getElementById("eventNote").value.trim() || "নেই";
+      const trx = document.getElementById("trxId").value.trim() || "দেওয়া হয়নি";
+      const msg = document.getElementById("bookingMsg");
+      const btn = document.getElementById("submitBtn");
+
+      msg.classList.remove("error");
+
+      if (!selectedPkg) { msg.classList.add("error"); msg.innerText = "আগে একটি প্যাকেজ সিলেক্ট করুন।"; return; }
+      if (!name || !phone || !date || !loc) {
+        msg.classList.add("error");
+        msg.innerText = "নাম, মোবাইল নম্বর, তারিখ ও ঠিকানা দিন।";
+        return;
+      }
+
+      btn.disabled = true;
+      msg.innerText = "বুকিং পাঠানো হচ্ছে...";
+
+      const text = `🎉 নতুন বুকিং — আলভী সাউন্ড সিস্টেম & ডেকোরেশন\n` +
+                   `📦 প্যাকেজ: ${selectedPkg.name} (${selectedPkg.price} TK)\n` +
+                   `👤 নাম: ${name}\n` +
+                   `📞 মোবাইল: ${phone}\n` +
+                   `📅 তারিখ: ${date}\n` +
+                   `📍 লোকেশন: ${loc}\n` +
+                   `💳 TrxID: ${trx}\n` +
+                   `📝 নোট: ${note}`;
+
+      if (BOT_TOKEN && CHAT_ID) {
+        try {
+          await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: CHAT_ID, text })
+          });
+        } catch (e) {}
+      }
+
+      msg.innerText = "✅ বুকিং রিকোয়েস্ট তৈরি হয়েছে! দ্রুত কনফার্ম করতে WhatsApp-এ পাঠানো হচ্ছে...";
+      btn.disabled = false;
+
+      setTimeout(() => {
+        const waUrl = `https://wa.me/8801950173170?text=${encodeURIComponent(text)}`;
+        window.open(waUrl, "_blank");
+      }, 1000);
+    }
+
+    renderPackages();
+  </script>
+</body>
+</html>
